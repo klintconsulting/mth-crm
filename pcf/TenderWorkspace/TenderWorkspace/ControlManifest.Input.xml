@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <manifest>
-  <control namespace="Mth" constructor="TenderWorkspace" version="1.0.0" display-name-key="DisplayName" description-key="Description" control-type="virtual">
+  <control namespace="Mth" constructor="TenderWorkspace" version="1.1.0" display-name-key="DisplayName" description-key="Description" control-type="virtual">
     <external-service-usage enabled="false"></external-service-usage>
     <!-- Bound to the opportunity's primary name column (text) only so it can be placed on the form. Never changed. -->
     <type-group name="text">

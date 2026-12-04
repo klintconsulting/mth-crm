@@ -5,7 +5,7 @@
     <IntroducedVersion>0.1.0.0</IntroducedVersion>
     <FormPresentation>0</FormPresentation>
     <FormActivationState>1</FormActivationState>
-    <form>
+    <form headerdensity="HighWithControls">
       <tabs>
         <tab name="general" id="{8c323c82-f561-4bed-97fa-2eec423796d2}" IsUserDefined="1" locklevel="0" showlabel="true" expanded="true">
           <labels>
@@ -242,6 +242,44 @@
                   </labels>
                   <rows>
                     <row>
+                      <cell id="{3bacf82e-af8f-41c5-8fa7-d8257c1ca8aa}" showlabel="false" rowspan="22" colspan="1" auto="false">
+                        <labels>
+                          <label description="Case team over time (drag bars to change dates; the load row shows each person's total load across all cases)" languagecode="1033" />
+                        </labels>
+                        <control id="WebResource_caseplan" classid="{9FDF5F91-88B1-47f4-AD53-C11EFC01A01D}">
+                          <parameters>
+                            <Url>mth_/resources/overview.html</Url>
+                            <PassParameters>true</PassParameters>
+                            <Security>false</Security>
+                            <Scrolling>auto</Scrolling>
+                            <Border>false</Border>
+                            <Data>mode=case</Data>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row>
                       <cell id="{32f6e53a-de75-4169-a68d-7e564de9f2ff}" showlabel="false" rowspan="8" colspan="1" auto="false">
                         <labels>
                           <label description="Case Team (role, person, period and allocation %; one row per period)" languagecode="1033" />
@@ -279,43 +317,6 @@
                     <label description="Case team over time (drag bars to change dates; the load row shows each person's total load across all cases)" languagecode="1033" />
                   </labels>
                   <rows>
-                    <row>
-                      <cell id="{3bacf82e-af8f-41c5-8fa7-d8257c1ca8aa}" showlabel="false" rowspan="22" colspan="1" auto="false">
-                        <labels>
-                          <label description="Case team over time (drag bars to change dates; the load row shows each person's total load across all cases)" languagecode="1033" />
-                        </labels>
-                        <control id="WebResource_caseplan" classid="{9FDF5F91-88B1-47f4-AD53-C11EFC01A01D}">
-                          <parameters>
-                            <Url>mth_/resources/overview.html</Url>
-                            <PassParameters>true</PassParameters>
-                            <Security>false</Security>
-                            <Scrolling>auto</Scrolling>
-                            <Border>false</Border>
-                            <Data>mode=case</Data>
-                          </parameters>
-                        </control>
-                      </cell>
-                    </row>
-                    <row />
-                    <row />
-                    <row />
-                    <row />
-                    <row />
-                    <row />
-                    <row />
-                    <row />
-                    <row />
-                    <row />
-                    <row />
-                    <row />
-                    <row />
-                    <row />
-                    <row />
-                    <row />
-                    <row />
-                    <row />
-                    <row />
-                    <row />
                     <row />
                   </rows>
                 </section>
@@ -1038,6 +1039,51 @@
           </customControl>
         </controlDescription>
       </controlDescriptions>
+      <header id="{297553c2-2ac5-418f-94ab-292cf3c2d6fb}" celllabelposition="Top" columns="111" labelwidth="115" celllabelalignment="Left">
+        <rows>
+          <row>
+            <cell id="{16677913-ad3d-40f5-a3e8-b3241d1362d9}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+            <cell id="{0f1396cd-4e09-43f4-b4a7-2d098e5d8aae}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+            <cell id="{95640df7-db9d-4b97-8ca2-2cbf7cfa7a41}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+          </row>
+        </rows>
+      </header>
+      <footer id="{8d388305-06aa-4eb2-ad86-f35c183b8373}" celllabelposition="Top" columns="111" labelwidth="115" celllabelalignment="Left">
+        <rows>
+          <row>
+            <cell id="{242e857e-20ec-4e4e-8cf2-7f1fd4181303}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+            <cell id="{6d9681f5-5999-4a42-aab6-32db50224aae}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+            <cell id="{6c231a7d-c541-4a6a-b1ff-028c0030f91a}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+          </row>
+        </rows>
+      </footer>
+      <DisplayConditions Order="0" FallbackForm="true">
+        <Everyone />
+      </DisplayConditions>
     </form>
     <IsCustomizable>1</IsCustomizable>
     <CanBeDeleted>1</CanBeDeleted>

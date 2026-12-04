@@ -175,3 +175,39 @@ export function xmlAttr(value: string): string {
 
 /** Pseudo id for the 'All building contracts' entry in the contract list. */
 export const ALL_CONTRACTS = "__all__";
+
+// ---------- e-mails to partners ----------
+export interface MailLike { partnerId: string; incoming: boolean; date: string }
+export interface MailSummary { sent: number; replies: number; lastDate: string | null; lastSent: string | null; lastReply: string | null; answered: boolean }
+
+/**
+ * Per partner: number of sent mails and replies, the latest activity, and whether the latest sent mail has been answered
+ * (a reply on or after it). Dates are ISO strings, so they compare as text.
+ */
+export function summarizeMails(mails: MailLike[]): Record<string, MailSummary> {
+    const out: Record<string, MailSummary> = {};
+    for (const m of mails) {
+        const s = out[m.partnerId] ?? (out[m.partnerId] = { sent: 0, replies: 0, lastDate: null, lastSent: null, lastReply: null, answered: false });
+        if (m.incoming) { s.replies++; if (!s.lastReply || m.date > s.lastReply) s.lastReply = m.date; }
+        else { s.sent++; if (!s.lastSent || m.date > s.lastSent) s.lastSent = m.date; }
+        if (!s.lastDate || m.date > s.lastDate) s.lastDate = m.date;
+    }
+    for (const id of Object.keys(out)) {
+        const s = out[id];
+        s.answered = s.lastReply !== null && (s.lastSent === null || s.lastReply >= s.lastSent);
+    }
+    return out;
+}
+
+const MONTHS_SHORT_DA = ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."];
+const MONTHS_SHORT_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "3. dec." (or "3 Dec") for a timestamp, with the year if it is not the current year, and the local time if withTime. */
+export function formatMailDate(iso: string | null | undefined, danish: boolean, withTime = false, now: Date = new Date()): string {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    const day = danish ? `${d.getDate()}. ${MONTHS_SHORT_DA[d.getMonth()]}` : `${d.getDate()} ${MONTHS_SHORT_EN[d.getMonth()]}`;
+    const year = d.getFullYear() !== now.getFullYear() ? ` ${d.getFullYear()}` : "";
+    const time = withTime ? ` ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` : "";
+    return day + year + time;
+}

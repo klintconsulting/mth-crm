@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
     OPTION_BASE, REGIONS, contractName, deadlineState, evaluationNeedsComment, formatDanishDate, hasBadEvaluation, inRegion,
-    joinNames, renderTemplate, sanitizeHtml, statusCode, statusSummary, summarizeEvaluations, xmlAttr, odataString
+    joinNames, renderTemplate, sanitizeHtml, statusCode, statusSummary, summarizeEvaluations, xmlAttr, odataString, summarizeMails, formatMailDate
 } from "../TenderWorkspace/logic.ts";
 
 const region = (key: string) => REGIONS.find(r => r.key === key);
@@ -92,4 +92,27 @@ test("sanitizeHtml removes scripts and handlers for the preview", () => {
 test("escaping for OData and FetchXML", () => {
     assert.equal(odataString("O'Neil"), "O''Neil");
     assert.equal(xmlAttr(`a"b<c>&'`), "a&quot;b&lt;c&gt;&amp;&apos;");
+});
+
+test("mail summary per partner: counts, last activity and answered", () => {
+    const s = summarizeMails([
+        { partnerId: "a", incoming: false, date: "2026-12-01T08:00:00Z" },
+        { partnerId: "a", incoming: true, date: "2026-12-03T09:00:00Z" },
+        { partnerId: "b", incoming: false, date: "2026-12-01T08:00:00Z" },
+        { partnerId: "c", incoming: true, date: "2026-11-01T08:00:00Z" },
+        { partnerId: "c", incoming: false, date: "2026-12-02T08:00:00Z" }
+    ]);
+    assert.deepEqual([s.a.sent, s.a.replies, s.a.answered, s.a.lastDate], [1, 1, true, "2026-12-03T09:00:00Z"]);
+    assert.equal(s.b.answered, false);          // sent, no reply
+    assert.equal(s.c.answered, false);          // reply is older than the latest sent mail
+    assert.equal(s.c.lastReply, "2026-11-01T08:00:00Z");
+    assert.equal(s.x, undefined);
+});
+
+test("mail date: short, year only when not this year, optional time", () => {
+    const now = new Date(2026, 11, 4);
+    assert.equal(formatMailDate("2026-12-03T12:00:00", true, false, now), "3. dec.");
+    assert.equal(formatMailDate("2025-03-10T12:00:00", true, false, now), "10. mar. 2025");
+    assert.equal(formatMailDate("2026-12-03T08:05:00", false, true, now), "3 Dec 08:05");
+    assert.equal(formatMailDate(null, true), "");
 });

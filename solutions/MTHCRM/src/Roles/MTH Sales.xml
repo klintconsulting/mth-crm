@@ -59,6 +59,7 @@
     <RolePrivilege name="prvDeletemth_Opportunity" level="Basic" />
     <RolePrivilege name="prvDeletemth_OpportunityRole" level="Global" />
     <RolePrivilege name="prvReadAccount" level="Global" />
+    <RolePrivilege name="prvReadActivity" level="Global" />
     <RolePrivilege name="prvReadappnotification" level="Basic" />
     <RolePrivilege name="prvReadAppUserSetting" level="Global" />
     <RolePrivilege name="prvReadContact" level="Global" />

@@ -6,7 +6,7 @@ import {
 } from "@fluentui/react-components";
 import { Delete20Regular, PersonAdd20Regular } from "./icons";
 import { ContactInfo, Contract, Partner, TenderApi } from "../api";
-import { EVALUATIONS, OPTION_BASE, STATUS_CODES, evaluationNeedsComment, evaluationOption, formatDanishDate, statusCode } from "../logic";
+import { EVALUATIONS, MailSummary, OPTION_BASE, STATUS_CODES, evaluationNeedsComment, evaluationOption, formatDanishDate, formatMailDate, statusCode } from "../logic";
 import { Texts } from "../strings";
 
 interface Props {
@@ -14,6 +14,7 @@ interface Props {
     checked: Set<string>; onCheckedChange: (s: Set<string>) => void;
     onPatched: (id: string, changes: Partial<Partner>) => void; onRemoved: () => Promise<void>; onError: (e: unknown) => void;
     emptyText: string;
+    mailSummary: Record<string, MailSummary>; onOpenMails: (partnerId: string) => void;
 }
 
 const useStyles = makeStyles({
@@ -24,7 +25,8 @@ const useStyles = makeStyles({
     empty: { padding: "24px", color: tokens.colorNeutralForeground3 },
     popover: { display: "flex", flexDirection: "column", gap: "6px", minWidth: "320px", maxWidth: "380px" },
     form: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px" },
-    warn: { color: tokens.colorPaletteRedForeground1 }
+    warn: { color: tokens.colorPaletteRedForeground1 },
+    mailCell: { display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "2px", cursor: "pointer" }
 });
 
 export const PartnerTable: React.FC<Props> = props => {
@@ -59,7 +61,7 @@ export const PartnerTable: React.FC<Props> = props => {
                     <TableHeaderCell style={{ width: 230 }}>{tx.t("colStatus")}</TableHeaderCell>
                     <TableHeaderCell style={{ width: 130 }}>{tx.t("colEvaluation")}</TableHeaderCell>
                     <TableHeaderCell>{tx.t("colComments")}</TableHeaderCell>
-                    <TableHeaderCell style={{ width: 100 }}>{tx.t("colLastEmail")}</TableHeaderCell>
+                    <TableHeaderCell style={{ width: 130 }}>{tx.t("colMails")}</TableHeaderCell>
                     <TableHeaderCell style={{ width: 40 }} />
                 </TableRow>
             </TableHeader>
@@ -127,7 +129,7 @@ const PartnerRow: React.FC<Props & { partner: Partner; isChecked: boolean; onTog
                 <Input size="small" style={{ width: "100%" }} value={comments} onChange={(_e, d) => setComments(d.value)}
                     onBlur={() => { if (comments !== p.comments) void save({ mth_comments: comments || null }, { comments }); }} />
             </TableCell>
-            <TableCell><Text size={200}>{p.lastEmailSent ? formatDanishDate(p.lastEmailSent) : ""}</Text></TableCell>
+            <TableCell><MailCell tx={tx} summary={props.mailSummary[p.id]} lastEmailSent={p.lastEmailSent} onOpen={() => props.onOpenMails(p.id)} /></TableCell>
             <TableCell><Button size="small" appearance="subtle" icon={<Delete20Regular />} title={tx.t("remove")} onClick={() => void remove()} /></TableCell>
 
             {pendingEval !== null && (
@@ -245,3 +247,18 @@ const ContactPicker: React.FC<{ tx: Texts; api: TenderApi; partner: Partner; onP
             </Popover>
         );
     };
+
+/** Sent/replies with the reply date; click opens the partner's mail thread. */
+const MailCell: React.FC<{ tx: Texts; summary: MailSummary | undefined; lastEmailSent: string | null; onOpen: () => void }> = ({ tx, summary: s, lastEmailSent, onOpen }) => {
+    const styles = useStyles();
+    if (!s) return <Text size={200}>{lastEmailSent ? formatDanishDate(lastEmailSent) : ""}</Text>;
+    return (
+        <div className={styles.mailCell} role="button" tabIndex={0} onClick={onOpen} onKeyDown={e => { if (e.key === "Enter") onOpen(); }}
+            title={tx.t("mailsSummary", s.sent, s.replies)}>
+            <Link as="button" onClick={onOpen}>✉ {s.sent} · ↩ {s.replies}</Link>
+            {s.answered
+                ? <Badge appearance="filled" color="success" size="small">{tx.t("replyBadge", formatMailDate(s.lastReply, tx.isDanish))}</Badge>
+                : s.sent > 0 && <Text className={styles.muted}>{formatMailDate(s.lastSent, tx.isDanish)}</Text>}
+        </div>
+    );
+};

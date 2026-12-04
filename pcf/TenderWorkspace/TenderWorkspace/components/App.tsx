@@ -3,14 +3,15 @@ import {
     Button, MessageBar, MessageBarBody, Spinner, Text, Tooltip, makeStyles, tokens
 } from "@fluentui/react-components";
 import { ArrowClockwise20Regular, Copy20Regular, Mail20Regular, PersonAdd20Regular } from "./icons";
-import { Contract, OpportunityInfo, Partner, TenderApi, Trade } from "../api";
+import { Contract, MailItem, OpportunityInfo, Partner, TenderApi, Trade } from "../api";
 import { Texts } from "../strings";
-import { ALL_CONTRACTS as ALL } from "../logic";
+import { ALL_CONTRACTS as ALL, summarizeMails } from "../logic";
 import { ContractPanel } from "./ContractPanel";
 import { PartnerTable } from "./PartnerTable";
 import { SearchDrawer } from "./SearchDrawer";
 import { EmailDialog } from "./EmailDialog";
 import { CloneDialog } from "./CloneDialog";
+import { MailDrawer } from "./MailDrawer";
 
 export interface AppProps {
     api: TenderApi;
@@ -44,6 +45,9 @@ export const App: React.FC<AppProps> = ({ api, opportunityId, userName, tx }) =>
     const [searchOpen, setSearchOpen] = React.useState(false);
     const [emailOpen, setEmailOpen] = React.useState(false);
     const [cloneOpen, setCloneOpen] = React.useState(false);
+    const [mails, setMails] = React.useState<MailItem[]>([]);
+    /** Open mail drawer: a partner id, "all" for every partner, or null when closed. */
+    const [mailsFor, setMailsFor] = React.useState<string | null>(null);
 
     const fail = (e: unknown) => setError((e as Error).message ?? String(e));
 
@@ -53,6 +57,7 @@ export const App: React.FC<AppProps> = ({ api, opportunityId, userName, tx }) =>
             const ps = await api.partners(cs.map(c => c.id));
             setContracts(cs);
             setPartners(ps);
+            setMails(await api.mails(ps.map(p => p.id)));
             if (!keepSelection) setChecked(new Set());
             else setChecked(prev => new Set(Array.from(prev).filter(id => ps.some(p => p.id === id))));
             setSelectedContractId(prev => (prev === ALL || cs.some(c => c.id === prev) ? prev : ALL));
@@ -73,6 +78,8 @@ export const App: React.FC<AppProps> = ({ api, opportunityId, userName, tx }) =>
     const selectedContract = contracts.find(c => c.id === selectedContractId);
     const visiblePartners = selectedContractId === ALL ? partners : partners.filter(p => p.contractId === selectedContractId);
     const checkedPartners = partners.filter(p => checked.has(p.id));
+    const mailSummary = React.useMemo(() => summarizeMails(mails), [mails]);
+    const replyCount = Object.keys(mailSummary).filter(id => partners.some(p => p.id === id) && mailSummary[id].answered).length;
 
     /** Optimistic local update of one partner after a successful save. */
     const patchPartner = (id: string, changes: Partial<Partner>) =>
@@ -90,6 +97,7 @@ export const App: React.FC<AppProps> = ({ api, opportunityId, userName, tx }) =>
                 <Button appearance="primary" icon={<Mail20Regular />} disabled={checkedPartners.length === 0} onClick={() => setEmailOpen(true)}>
                     {tx.t("sendEmail", checkedPartners.length)}
                 </Button>
+                <Button icon={<Mail20Regular />} disabled={mails.length === 0} onClick={() => setMailsFor("all")}>{tx.t("mailsButton", replyCount)}</Button>
                 <Button icon={<Copy20Regular />} disabled={!selectedContract} onClick={() => setCloneOpen(true)}>{tx.t("copyContract")}</Button>
                 <Tooltip content={tx.t("refresh")} relationship="label">
                     <Button icon={<ArrowClockwise20Regular />} onClick={() => { setError(null); void reload(); }} />
@@ -111,7 +119,7 @@ export const App: React.FC<AppProps> = ({ api, opportunityId, userName, tx }) =>
                 <div className={styles.main}>
                     <PartnerTable
                         tx={tx} api={api} partners={visiblePartners} contracts={contracts} showContract={selectedContractId === ALL}
-                        checked={checked} onCheckedChange={setChecked}
+                        checked={checked} onCheckedChange={setChecked} mailSummary={mailSummary} onOpenMails={setMailsFor}
                         onPatched={patchPartner} onRemoved={async () => { await reload(); }} onError={fail}
                         emptyText={contracts.length === 0 ? tx.t("noContracts") : tx.t("noPartners")}
                     />
@@ -131,6 +139,12 @@ export const App: React.FC<AppProps> = ({ api, opportunityId, userName, tx }) =>
                 <EmailDialog
                     tx={tx} api={api} opportunity={opportunity} contracts={contracts} partners={checkedPartners} userName={userName}
                     onClose={sentAny => { setEmailOpen(false); if (sentAny) void reload(false); }}
+                />
+            )}
+            {mailsFor && (
+                <MailDrawer
+                    tx={tx} api={api} partners={partners} contracts={contracts} mails={mails} summary={mailSummary}
+                    partnerId={mailsFor === "all" ? null : mailsFor} onClose={() => setMailsFor(null)} onError={fail}
                 />
             )}
             {cloneOpen && selectedContract && (

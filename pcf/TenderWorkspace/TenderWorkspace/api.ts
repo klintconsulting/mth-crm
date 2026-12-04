@@ -16,6 +16,11 @@ export interface Template { id: string; name: string; subject: string; body: str
 export interface OpportunityInfo { id: string; name: string; caseNumber: string }
 export interface SendResult { result: "sent" | "skipped" | "test"; emailId: string; message: string }
 export interface EmailAttachmentInput { fileName: string; mimeType: string; base64: string }
+/** An e-mail regarding a partner: sent from ESP (outgoing) or a reply tracked back by the tracking token (incoming). */
+export interface MailItem {
+    id: string; partnerId: string; incoming: boolean; subject: string; from: string; to: string;
+    date: string; status: string; attachments: number;
+}
 
 const FV = "@OData.Community.Display.V1.FormattedValue";
 type Row = Record<string, unknown>;
@@ -92,6 +97,31 @@ export class TenderApi {
             comments: s(r.mth_comments), lastEmailSent: (r.mth_lastemailsent as string) ?? null,
             contacts: ((r.mth_collabpartner_contact as Row[]) ?? []).map(toContact)
         }));
+    }
+
+    /** E-mails regarding the partners (oldest first), without the body. */
+    async mails(partnerIds: string[]): Promise<MailItem[]> {
+        const out: MailItem[] = [];
+        for (let i = 0; i < partnerIds.length; i += 50) {
+            const ids = partnerIds.slice(i, i + 50).map(id => `'${id}'`).join(",");
+            const rows = await this.list(
+                "emails?$select=subject,directioncode,senton,createdon,statuscode,sender,torecipients,attachmentcount,_regardingobjectid_value" +
+                `&$filter=Microsoft.Dynamics.CRM.In(PropertyName='regardingobjectid',PropertyValues=[${ids}])&$orderby=createdon asc`);
+            for (const r of rows) {
+                out.push({
+                    id: s(r.activityid), partnerId: s(r._regardingobjectid_value), incoming: r.directioncode === false,
+                    subject: s(r.subject).replace(/\s*CRM:\d+\s*$/, ""), from: s(r.sender), to: s(r.torecipients).replace(/;\s*$/, "").replace(/;/g, "; "),
+                    date: s(r.senton) || s(r.createdon), status: s(r[`statuscode${FV}`]), attachments: Number(r.attachmentcount ?? 0)
+                });
+            }
+        }
+        return out;
+    }
+
+    /** The e-mail body (HTML). */
+    async mailBody(id: string): Promise<string> {
+        const r = await this.request<Row>("GET", `emails(${id})?$select=description`);
+        return s(r.description);
     }
 
     async accountContacts(accountId: string): Promise<ContactInfo[]> {

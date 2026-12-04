@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml version="9.2.26104.157" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26104.157" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26104.00157">
+<ImportExportXml version="9.2.26111.155" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26111.155" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26111.00155">
   <SolutionManifest>
     <UniqueName>MTHCRM</UniqueName>
     <LocalizedNames>
@@ -138,16 +138,16 @@
     </RootComponents>
     <MissingDependencies>
       <MissingDependency>
-        <Required type="66" schemaName="MscrmControls.RichTextEditor.RichTextEditorControl" displayName="MscrmControls.RichTextEditor.RichTextEditorControl" solution="msdyn_RichTextEditor (9.0.26103.1005)">
+        <Required type="66" schemaName="MscrmControls.RichTextEditor.RichTextEditorControl" displayName="MscrmControls.RichTextEditor.RichTextEditorControl" solution="msdyn_RichTextEditor (9.0.26104.1004)">
           <package appName="msdynce_Activities" version="9.0.26104.261016001">msdynce_EnableUCIByDefault (9.0.26104.261016001)</package>
-          <package appName="msdyn_CustomControlsExtended" version="9.0.26103.1005">msdyn_TimelineExtended (9.0.26103.1005)</package>
+          <package appName="msdyn_CustomControlsExtended" version="9.0.26104.1004">msdyn_TimelineExtended (9.0.26104.1004)</package>
         </Required>
         <Dependent type="60" displayName="MTH Opportunity" parentDisplayName="Opportunity" id="{60a01b13-38e4-f111-84e8-000d3a496ae5}" />
       </MissingDependency>
       <MissingDependency>
-        <Required type="66" schemaName="MscrmControls.RichTextEditor.RichTextEditorControl" displayName="MscrmControls.RichTextEditor.RichTextEditorControl" solution="msdyn_RichTextEditor (9.0.26103.1005)">
+        <Required type="66" schemaName="MscrmControls.RichTextEditor.RichTextEditorControl" displayName="MscrmControls.RichTextEditor.RichTextEditorControl" solution="msdyn_RichTextEditor (9.0.26104.1004)">
           <package appName="msdynce_Activities" version="9.0.26104.261016001">msdynce_EnableUCIByDefault (9.0.26104.261016001)</package>
-          <package appName="msdyn_CustomControlsExtended" version="9.0.26103.1005">msdyn_TimelineExtended (9.0.26103.1005)</package>
+          <package appName="msdyn_CustomControlsExtended" version="9.0.26104.1004">msdyn_TimelineExtended (9.0.26104.1004)</package>
         </Required>
         <Dependent type="60" displayName="MTH Lead" parentDisplayName="Lead" id="{c9ec605e-dce4-f111-84e8-000d3a496ae5}" />
       </MissingDependency>
